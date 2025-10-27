@@ -13,7 +13,24 @@
 
 ## Page Structure
 
-### 1. Main Upload Page (`src/pages/UploadPage.tsx`)
+### 1. Authentication Pages
+
+#### Login Page (`src/pages/LoginPage.tsx`)
+
+- User authentication with email/password
+- Form validation using React Hook Form + Zod
+- Integration with existing auth service
+- Redirect to main app after successful login
+- Link to registration page
+
+#### Signup Page (`src/pages/SignupPage.tsx`)
+
+- User registration with email/password/name
+- Form validation using React Hook Form + Zod
+- Integration with existing auth service
+- Redirect to login page after successful registration
+
+### 2. Main Upload Page (`src/pages/UploadPage.tsx`)
 
 **Components needed:**
 
@@ -35,6 +52,13 @@
 
 - `POST /api/upload` - Upload file
 - `GET /api/file/:id` - Retrieve uploaded file
+
+### 3. Authentication API Endpoints
+
+- `POST /auth/login` - User login
+- `POST /auth/register` - User registration
+- `POST /auth/refresh-tokens` - Refresh access token
+- `POST /auth/logout` - User logout
 
 ## Core Components
 
@@ -107,6 +131,8 @@ src/
 │   ├── useDropzone.ts
 │   └── useFileValidation.ts
 ├── pages/
+│   ├── LoginPage.tsx
+│   ├── SignupPage.tsx
 │   └── UploadPage.tsx
 ├── services/
 │   └── uploadService.ts

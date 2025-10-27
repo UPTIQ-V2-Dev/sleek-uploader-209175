@@ -2,6 +2,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/sonner';
 import { UploadPage } from '@/pages/UploadPage';
+import { LoginPage } from '@/pages/LoginPage';
+import { SignupPage } from '@/pages/SignupPage';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -22,6 +24,14 @@ export const App = () => {
                         <Route
                             path='/'
                             element={<UploadPage />}
+                        />
+                        <Route
+                            path='/login'
+                            element={<LoginPage />}
+                        />
+                        <Route
+                            path='/signup'
+                            element={<SignupPage />}
                         />
                     </Routes>
                     <Toaster />

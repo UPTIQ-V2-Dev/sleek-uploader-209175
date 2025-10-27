@@ -1,16 +1,49 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Navigate, useNavigate } from 'react-router-dom';
+import { useMutation } from '@tanstack/react-query';
+import { LogOut, User } from 'lucide-react';
 import { FileDropzone } from '@/components/upload/FileDropzone';
 import { FilePreview } from '@/components/upload/FilePreview';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { uploadFile } from '@/services/uploadService';
+import { authService } from '@/services/auth';
+import { isAuthenticated, getStoredUser } from '@/lib/api';
 import type { UploadFile } from '@/types/upload';
 
 export const UploadPage = () => {
+    const navigate = useNavigate();
     const [files, setFiles] = useState<UploadFile[]>([]);
     const [uploadedFiles, setUploadedFiles] = useState<UploadFile[]>([]);
     const [isUploading, setIsUploading] = useState(false);
+
+    const user = getStoredUser();
+
+    const logoutMutation = useMutation({
+        mutationFn: () => authService.logout(),
+        onSuccess: () => {
+            toast.success('Logged out successfully');
+            navigate('/login');
+        },
+        onError: () => {
+            toast.error('Logout failed');
+        }
+    });
+
+    const handleLogout = () => {
+        logoutMutation.mutate();
+    };
+
+    // Redirect to login if not authenticated
+    if (!isAuthenticated()) {
+        return (
+            <Navigate
+                to='/login'
+                replace
+            />
+        );
+    }
 
     const handleFilesAdded = (newFiles: UploadFile[]) => {
         setFiles(prev => [...prev, ...newFiles]);
@@ -123,9 +156,27 @@ export const UploadPage = () => {
     return (
         <div className='min-h-screen bg-background'>
             <div className='container mx-auto max-w-4xl px-4 py-8'>
-                <div className='mb-8 text-center'>
-                    <h1 className='mb-2 text-3xl font-bold text-foreground'>File Upload</h1>
-                    <p className='text-muted-foreground'>Upload images and PDF files up to 5MB each</p>
+                {/* Header with user info and logout */}
+                <div className='mb-8 flex items-center justify-between'>
+                    <div className='text-center flex-1'>
+                        <h1 className='mb-2 text-3xl font-bold text-foreground'>File Upload</h1>
+                        <p className='text-muted-foreground'>Upload images and PDF files up to 5MB each</p>
+                    </div>
+                    <div className='flex items-center gap-4'>
+                        <div className='flex items-center gap-2 text-sm text-muted-foreground'>
+                            <User className='h-4 w-4' />
+                            <span>{user?.name || user?.email}</span>
+                        </div>
+                        <Button
+                            variant='outline'
+                            size='sm'
+                            onClick={handleLogout}
+                            disabled={logoutMutation.isPending}
+                        >
+                            <LogOut className='mr-2 h-4 w-4' />
+                            Logout
+                        </Button>
+                    </div>
                 </div>
 
                 <div className='space-y-6'>
